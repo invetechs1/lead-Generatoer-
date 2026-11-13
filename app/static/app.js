@@ -7,6 +7,7 @@
   const STAGE_AR = { first: "رسالة أولى", follow_up: "متابعة", objection: "رد على اعتراض", closing: "إغلاق" };
   const CSTAT_AR = { onboarding: "تجهيز", active: "نشط", paused: "موقوف", cancelled: "ملغي" };
   const INV_AR = { unpaid: "غير مدفوعة", paid: "مدفوعة", overdue: "متأخرة", void: "ملغاة" };
+  const LOCALE = window.I18N && window.I18N.lang() === "en" ? "en-GB" : "ar-SA";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = (n) => Number(n || 0).toLocaleString("en-US");
 
@@ -37,7 +38,9 @@
       <label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username" dir="ltr">
       <label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
       <div class="actions"><button class="btn btn-dark btn-block" id="go">تسجيل الدخول</button></div>
+      <p class="hint" style="text-align:center;margin-top:10px"><a href="#" id="lang" style="text-decoration:underline">${window.I18N ? window.I18N.label() : "EN"}</a></p>
     </div></div>`;
+    const lg = $("#lang"); if (lg) lg.onclick = (e) => { e.preventDefault(); window.I18N && window.I18N.toggle(); };
     const go = async () => {
       try { const d = await api("/api/auth/login", { method: "POST", body: { email: $("#em").value.trim(), password: $("#pw").value } });
         S.token = d.access_token; S.user = d.user; sessionStorage.setItem("token", S.token); await boot();
@@ -50,10 +53,11 @@
   const TABS = [["dash", "🏠", "الرئيسية"], ["leads", "👥", "العملاء"], ["clients", "💼", "الاشتراكات"], ["templates", "💬", "الرسائل"], ["settings", "⚙️", "الإعدادات"]];
   function shell(inner) {
     app.innerHTML = `<div class="shell">
-      <div class="top"><div class="brand">Bassir <span>Leads</span></div><div class="who">${esc(S.user.name)} · <a href="#" id="lo" style="text-decoration:underline">خروج</a></div></div>
+      <div class="top"><div class="brand">Bassir <span>Leads</span></div><div class="who"><a href="#" id="lang" style="text-decoration:underline;margin-inline-end:10px" title="Switch language">${window.I18N ? window.I18N.label() : "EN"}</a>${esc(S.user.name)} · <a href="#" id="lo" style="text-decoration:underline">خروج</a></div></div>
       <nav class="tabs">${TABS.map(([v, i, l]) => `<a href="#${v}" class="${S.view === v ? "active" : ""}"><i>${i}</i>${l}</a>`).join("")}</nav>
       <div class="main">${inner}</div></div>`;
     $("#lo").onclick = (e) => { e.preventDefault(); logout(); };
+    const lg = $("#lang"); if (lg) lg.onclick = (e) => { e.preventDefault(); window.I18N && window.I18N.toggle(); };
   }
 
   // ---------- DASHBOARD ----------
@@ -92,7 +96,7 @@
     }).catch(() => {});
     api("/api/updates?status=open").then((us) => {
       const el = $("#upd"); if (!el) return;
-      el.innerHTML = `<h2>✏️ طلبات تحديث من العملاء <span class="tag ${us.length ? "due" : "won"}">${us.length}</span></h2>` + (us.length ? us.map((u) => `<div class="act"><small>${esc(u.company)} · ${new Date(u.created_at + "Z").toLocaleDateString("ar-SA")}</small><pre>${esc(u.text || "(صور فقط)")}</pre>${u.photos.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${u.photos.map((p) => /\.pdf$/i.test(p) ? `<a class="btn btn-ghost btn-sm" target="_blank" href="${esc(p)}">PDF</a>` : `<a target="_blank" href="${esc(p)}"><img src="${esc(p)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px"></a>`).join("")}</div>` : ""}<button class="btn btn-ghost btn-sm done" data-u="${u.id}">✅ تم التنفيذ</button></div>`).join("") : `<div class="hint">لا توجد طلبات مفتوحة. رابط التحديث لكل عميل موجود في صفحة الاشتراكات.</div>`);
+      el.innerHTML = `<h2>✏️ طلبات تحديث من العملاء <span class="tag ${us.length ? "due" : "won"}">${us.length}</span></h2>` + (us.length ? us.map((u) => `<div class="act"><small>${esc(u.company)} · ${new Date(u.created_at + "Z").toLocaleDateString(LOCALE)}</small><pre>${esc(u.text || "(صور فقط)")}</pre>${u.photos.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${u.photos.map((p) => /\.pdf$/i.test(p) ? `<a class="btn btn-ghost btn-sm" target="_blank" href="${esc(p)}">PDF</a>` : `<a target="_blank" href="${esc(p)}"><img src="${esc(p)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px"></a>`).join("")}</div>` : ""}<button class="btn btn-ghost btn-sm done" data-u="${u.id}">✅ تم التنفيذ</button></div>`).join("") : `<div class="hint">لا توجد طلبات مفتوحة. رابط التحديث لكل عميل موجود في صفحة الاشتراكات.</div>`);
       el.querySelectorAll(".done").forEach((b) => b.onclick = async () => { await api(`/api/updates/${b.dataset.u}/done`, { method: "POST" }); toast("تم"); renderDash(); });
     }).catch(() => {});
   }
@@ -203,7 +207,7 @@
         <div class="actions"><button class="btn btn-wa btn-block" id="send">فتح واتساب وتسجيل الإرسال</button></div>
         <p class="hint" style="margin-top:6px">${S.settings.whatsapp_api ? "الإرسال عبر WhatsApp Cloud API مفعّل." : "يفتح واتساب برسالة جاهزة — اضغط إرسال داخل واتساب."}</p></div>
       <div class="card"><h2>ملاحظة / مكالمة</h2><div class="row row-2"><select id="ak"><option value="note">ملاحظة</option><option value="call">مكالمة</option></select><input id="ac" placeholder="ماذا حدث؟"></div><div class="actions"><button class="btn btn-ghost btn-sm" id="adda">إضافة</button></div></div>
-      <div class="card"><h2>السجل</h2>${acts.length ? acts.map((a) => `<div class="act"><small>${new Date(a.created_at + "Z").toLocaleString("ar-SA")} · ${{ whatsapp: "واتساب", call: "مكالمة", note: "ملاحظة", status: "تغيير حالة", email: "بريد" }[a.kind] || a.kind}${a.channel ? " (" + a.channel + ")" : ""}</small><pre>${esc(a.content)}</pre></div>`).join("") : `<div class="hint">لا يوجد نشاط بعد</div>`}</div>`);
+      <div class="card"><h2>السجل</h2>${acts.length ? acts.map((a) => `<div class="act"><small>${new Date(a.created_at + "Z").toLocaleString(LOCALE)} · ${{ whatsapp: "واتساب", call: "مكالمة", note: "ملاحظة", status: "تغيير حالة", email: "بريد" }[a.kind] || a.kind}${a.channel ? " (" + a.channel + ")" : ""}</small><pre>${esc(a.content)}</pre></div>`).join("") : `<div class="hint">لا يوجد نشاط بعد</div>`}</div>`);
     const issues = (lead.site_issues || "").split("\n").filter(Boolean).map((x) => "• " + x).join("\n");
     const render = (body) => body.replaceAll("{name}", lead.name).replaceAll("{city}", lead.city).replaceAll("{sector}", lead.sector).replaceAll("{activity}", lead.sector).replaceAll("{website}", lead.website || "").replaceAll("{issues}", issues).replaceAll("{demo}", lead._proposal_url || demoFor(lead) || "[الرابط]").replaceAll("{proposal}", lead._proposal_url || "[رابط العرض]").replaceAll("{site}", lead._site_url || "[رابط الموقع]").replaceAll("{stats}", lead._stats || "[إحصائيات الشهر]").replaceAll("{invoice}", lead._invoice_url || "[رابط الفاتورة]").replaceAll("{update_link}", lead._update_url || "[رابط التحديث]").replaceAll("{contract}", lead._contract_url || "[رابط الاتفاقية]").replaceAll("{sender}", S.settings.sender_name || "");
     const pv = () => { const c = $("#custom", d.el).value.trim(); const t = tpls.find((x) => x.id === +$("#tp", d.el).value); $("#pv", d.el).textContent = render(c || (t ? t.body : "")); };
@@ -236,7 +240,7 @@
     const d = drawer(`<h3>🎨 عرض مصمم لـ ${esc(lead.name)}</h3>
       <p class="hint">${S.settings.designer_api ? "المصمم الذكي مفعّل: يحلل صور المنشأة ويكتب المحتوى ويختار الألوان." : "<b style='color:var(--warn)'>ANTHROPIC_API_KEY غير مضبوط</b> — سيُستخدم قالب القطاع الجاهز (أضف المفتاح في .env لتصميم مخصص)."}</p>
       ${prop ? `<div class="card" style="background:#F3F8F4"><h2>الرابط الحالي</h2><input dir="ltr" readonly value="${esc(prop.url)}" onclick="this.select()"><div class="actions"><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${esc(prop.url)}">فتح</a><button class="btn btn-ghost btn-sm" id="cp">نسخ الرابط</button><a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/${lead.phone}?text=${encodeURIComponent("هذا عرض تصميم أعددته خصيصًا لـ " + lead.name + ":\n" + prop.url + "\nأخبرني برأيك 🙏")}">إرسال بواتساب</a></div>
-        <div class="hint">المصدر: ${esc(prop.source)} · المشاهدات: <b>${prop.views}</b>${prop.last_viewed_at ? " · آخر فتح " + new Date(prop.last_viewed_at + "Z").toLocaleString("ar-SA") : ""}</div>
+        <div class="hint">المصدر: ${esc(prop.source)} · المشاهدات: <b>${prop.views}</b>${prop.last_viewed_at ? " · آخر فتح " + new Date(prop.last_viewed_at + "Z").toLocaleString(LOCALE) : ""}</div>
         ${prop.answered_at ? `<div class="preview" style="margin-top:8px">🎯 <b>أجاب العميل:</b> النمط: ${esc(prop.answers.style || "-")} · الأهم: ${esc((prop.answers.priorities || []).join("، ") || "-")} · التوقيت: ${esc(TIMING_AR[prop.answers.timing] || prop.answers.timing || "-")}${prop.answers.wants_start ? " · <b>✅ ضغط أبغى أبدأ</b>" : ""}${prop.answers.notes ? "\nملاحظاته: " + esc(prop.answers.notes) : ""}</div>` : `<div class="hint">لم يجب العميل على الأسئلة بعد.</div>`}
         <div class="hint" style="margin-top:6px">💡 ${esc(prop.brief.design_rationale || "")}</div></div>` : ""}
       ${prop ? `<div class="card" style="background:${prop.published ? "#EEF6F1" : "#fff"}"><h2>🚀 نشر الموقع الحقيقي ${prop.published ? '<span class="tag won">منشور</span>' : ""}</h2>
