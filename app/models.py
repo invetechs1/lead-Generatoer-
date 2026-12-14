@@ -35,7 +35,8 @@ class Lead(Base):
     maps_url: Mapped[str] = mapped_column(String(400), default="")
     rating: Mapped[float | None] = mapped_column(Numeric(3, 2), nullable=True)
     reviews: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    source: Mapped[str] = mapped_column(String(40), default="manual")  # manual | csv | places
+    source: Mapped[str] = mapped_column(String(40), default="manual")  # manual | csv | places | inbound | referral
+    referred_by: Mapped[int | None] = mapped_column(ForeignKey("clients.id", ondelete="SET NULL"), nullable=True, index=True)  # referring client
     place_id: Mapped[str] = mapped_column(String(120), default="")  # Google Places resource id (for photos)
     site_score: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 0-100 from services.site_audit (None = not audited)
     site_issues: Mapped[str] = mapped_column(Text, default="")  # newline-separated Arabic issues for the pitch
@@ -50,7 +51,8 @@ class Lead(Base):
 
     owner = relationship("User")
     activities = relationship("Activity", back_populates="lead", cascade="all, delete-orphan")
-    client = relationship("Client", back_populates="lead", uselist=False)
+    client = relationship("Client", back_populates="lead", uselist=False, foreign_keys="Client.lead_id")
+    referrer = relationship("Client", foreign_keys=[referred_by], viewonly=True)
     proposal = relationship("Proposal", back_populates="lead", uselist=False, cascade="all, delete-orphan")
 
 
@@ -134,9 +136,11 @@ class Client(Base):
     status: Mapped[str] = mapped_column(String(20), default="active")  # onboarding | active | paused | cancelled
     notes: Mapped[str] = mapped_column(Text, default="")
     update_token: Mapped[str] = mapped_column(String(48), default="", index=True)  # public /u/<token> content-update page
+    referral_code: Mapped[str] = mapped_column(String(20), default="", index=True)  # /r/<code> landing; a signed referral earns a free month
+    credit_months: Mapped[int] = mapped_column(Integer, default=0)  # free months earned, consumed by run-billing
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
-    lead = relationship("Lead", back_populates="client")
+    lead = relationship("Lead", back_populates="client", foreign_keys=[lead_id])
     invoices = relationship("Invoice", back_populates="client", cascade="all, delete-orphan")
     updates = relationship("UpdateRequest", back_populates="client", cascade="all, delete-orphan")
     agreement = relationship("Agreement", back_populates="client", uselist=False, cascade="all, delete-orphan")

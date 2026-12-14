@@ -162,6 +162,10 @@ class LeadOut(BaseModel):
     source: str
     site_score: Optional[int] = None
     site_issues: str = ""
+    referred_by: Optional[int] = None
+    score: int = 0
+    next_action: str = ""
+    next_action_label: str = ""
     status: str
     priority: int
     notes: str
@@ -430,9 +434,28 @@ class ClientOut(BaseModel):
     notes: str
     invoices: list[InvoiceOut] = []
     update_token: str = ""
+    referral_code: str = ""
+    credit_months: int = 0
+    risk: list[str] = []
     agreement_token: str = ""
     agreement_accepted_at: Optional[datetime] = None
     model_config = {"from_attributes": True}
+
+
+class InboundLeadIn(BaseModel):
+    name: str = Field(min_length=2, max_length=200)  # business name
+    phone: str
+    city: str = Field(default="", max_length=80)
+    sector: str = Field(default="", max_length=80)
+    contact: str = Field(default="", max_length=120)
+    notes: str = Field(default="", max_length=1000)
+    ref: str = Field(default="", max_length=20)
+    website: str = ""  # honeypot: bots fill it, humans don't see it
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        return normalize_phone(v)
 
 
 class AgreementOut(BaseModel):

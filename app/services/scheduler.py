@@ -28,7 +28,7 @@ def _set(db: Session, key: str, value: str) -> None:
 
 def run_daily_jobs(db: Session, today: date | None = None, base_url: str = "") -> dict:
     """Mark overdue invoices, issue this month's invoices on day 1, build + store the digest, optionally send it."""
-    from ..routers.clients import _issue
+    from ..routers.clients import issue_monthly
     from . import digest, whatsapp
 
     today = today or datetime.now(RIYADH).date()
@@ -39,7 +39,7 @@ def run_daily_jobs(db: Session, today: date | None = None, base_url: str = "") -
         period = today.strftime("%Y-%m")
         for c in db.query(Client).filter(Client.status == "active"):
             if not any(i.period == period for i in c.invoices):
-                _issue(db, c, period); out["issued"] += 1
+                issue_monthly(db, c, period); out["issued"] += 1
     db.flush()
     d = digest.build(db, base_url or settings.PUBLIC_BASE_URL)
     _set(db, "digest_text", d["text"])

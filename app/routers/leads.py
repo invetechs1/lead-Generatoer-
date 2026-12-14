@@ -46,7 +46,8 @@ def list_leads(
         qry = qry.filter(Lead.next_follow_up <= date.today(), Lead.status.notin_(["won", "lost", "do_not_contact"]))
     total = qry.count()
     items = qry.order_by(Lead.priority, Lead.next_follow_up.is_(None), Lead.next_follow_up, Lead.id.desc()).offset((page - 1) * size).limit(size).all()
-    return LeadPage(items=items, total=total, page=page, size=size)
+    from .growth import lead_out
+    return LeadPage(items=[lead_out(l) for l in items], total=total, page=page, size=size)
 
 
 @router.get("/facets")
@@ -62,7 +63,8 @@ def create_lead(data: LeadIn, db: Session = Depends(get_db), user: User = Depend
         raise HTTPException(409, "Phone already exists")
     lead = Lead(**data.model_dump(), owner_id=user.id)
     db.add(lead); db.commit(); db.refresh(lead)
-    return lead
+    from .growth import lead_out
+    return lead_out(lead)
 
 
 @router.post("/import", response_model=ImportResult)
@@ -116,7 +118,8 @@ def get_lead(lead_id: int, db: Session = Depends(get_db), _: User = Depends(curr
     lead = db.get(Lead, lead_id)
     if not lead:
         raise HTTPException(404, "Lead not found")
-    return lead
+    from .growth import lead_out
+    return lead_out(lead)
 
 
 @router.patch("/{lead_id}", response_model=LeadOut)
@@ -130,7 +133,8 @@ def update_lead(lead_id: int, data: LeadUpdate, db: Session = Depends(get_db), u
     for k, v in changes.items():
         setattr(lead, k, v)
     db.commit(); db.refresh(lead)
-    return lead
+    from .growth import lead_out
+    return lead_out(lead)
 
 
 @router.delete("/{lead_id}", status_code=204)

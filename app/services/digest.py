@@ -40,12 +40,21 @@ def build(db: Session, base_url: str = "") -> dict:
         lines.append(f"\n⚠️ فواتير متأخرة ({len(overdue)}): " + "، ".join(f"{i.client.company} ({i.period})" for i in overdue[:5]))
     if updates:
         lines.append(f"\n✏️ طلبات تحديث من العملاء ({len(updates)}): " + "، ".join(u.client.company for u in updates[:5]))
+    from .health import risk_flags
+    from ..models import Client
+    risky = [(c, risk_flags(c)) for c in db.query(Client).filter(Client.status.in_(["active", "onboarding"]))]
+    risky = [(c, f) for c, f in risky if f]
+    if risky:
+        lines.append(f"\n🚨 عملاء معرّضون للإلغاء ({len(risky)}): " + "، ".join(f"{c.company} ({f[0]})" for c, f in risky[:5]))
+    inbound = db.query(Lead).filter(Lead.source.in_(["inbound", "referral"]), Lead.created_at >= y0).all()
+    if inbound:
+        lines.append(f"\n📥 طلبات واردة جديدة ({len(inbound)}): " + "، ".join(l.name for l in inbound[:5]))
     lines.append(f"\nأمس: {sent_y} رسالة مُرسلة · {replies} رد وارد")
     if base_url:
         lines.append(f"{base_url.rstrip('/')}/#dash")
     return {
         "date": today.isoformat(), "text": "\n".join(lines),
-        "counts": {"due": len(due), "negotiating": len(hot), "answered": len(answered), "opened": len(opened), "transfers": len(transfers), "overdue": len(overdue), "updates": len(updates), "sent_yesterday": sent_y, "replies_yesterday": replies},
+        "counts": {"due": len(due), "negotiating": len(hot), "answered": len(answered), "opened": len(opened), "transfers": len(transfers), "overdue": len(overdue), "updates": len(updates), "sent_yesterday": sent_y, "replies_yesterday": replies, "at_risk": len(risky), "inbound": len(inbound)},
         "due": [{"id": l.id, "name": l.name, "city": l.city, "status": l.status, "next_follow_up": l.next_follow_up.isoformat() if l.next_follow_up else None} for l in due[:20]],
         "updates": [{"id": u.id, "company": u.client.company, "text": u.text[:120]} for u in updates[:20]],
     }

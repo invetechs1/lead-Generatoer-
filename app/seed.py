@@ -90,7 +90,10 @@ Shall I prepare a version with your name? (Reply STOP to opt out.)"""),
 {stats}
 
 يعني عملاء جدد وصلوا لكم من قوقل مباشرة. حدّثنا المنيو/الخدمات مجانًا كالعادة — أرسلوا أي تعديل أو صور من هنا:
-{update_link}"""),
+{update_link}
+
+🎁 تعرفون صاحب منشأة يحتاج موقع؟ شاركوه رابطكم وإذا اشترك يصيركم شهر مجاني:
+{referral}"""),
     ("تذكير فاتورة الاشتراك", "closing", "", """مرحبًا {name}، معك {sender} 🙏
 فاتورة اشتراك الموقع لهذا الشهر جاهزة:
 {invoice}
@@ -127,6 +130,8 @@ def seed(db: Session) -> None:
         inv.token = secrets.token_urlsafe(18)
     for c in db.query(Client).filter(Client.update_token == ""):
         c.update_token = secrets.token_urlsafe(18)
+    for c in db.query(Client).filter(Client.referral_code == ""):
+        c.referral_code = secrets.token_urlsafe(6).replace("-", "x").replace("_", "y").lower()
     if db.query(Client).count():
         from .services import terms
         for c in db.query(Client).filter(~Client.id.in_(db.query(Agreement.client_id))):

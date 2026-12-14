@@ -58,13 +58,20 @@
     "رابط الموقع النموذجي ({demo}) — يُستبدل تلقائيًا برابط العرض المصمم إن وُجد": "Sample site URL ({demo}) — replaced automatically by the designed proposal link when one exists", "الحد اليومي للرسائل": "Daily message cap", "السعر الافتراضي (ر.س/شهر)": "Default price (SAR/month)",
     "المستخدمون": "Users", "+ مستخدم": "+ User", "مدير": "Admin", "مندوب": "Agent", "الدور": "Role", "أُضيف المستخدم": "User added", "تغيير كلمة المرور": "Change password", "الحالية": "Current", "الجديدة (8+ أحرف)": "New (8+ chars)", "تغيير": "Change", "تم تغيير كلمة المرور": "Password changed",
     "تُضبط من ملف .env": "Set in the .env file", "غير مفعّل (يُستخدم wa.me)": "off (wa.me links are used)", "غير مضبوط": "not set",
-    "متابعات مستحقة": "Follow-ups due", "اليوم": "Today", "سيُستخدم قالب القطاع الجاهز (أضف المفتاح في .env لتصميم مخصص": "the sector preset will be used (add the key in .env for a custom design",
+    "متابعات مستحقة": "Follow-ups due",
+    "🎯 قائمة اليوم — الأعلى احتمالًا للإغلاق": "🎯 Today's queue — most likely to close", "لا يوجد عملاء محتملون في الانتظار — استورد أو اكتشف عملاء جدد.": "No leads waiting — import or discover new ones.",
+    "📈 قمع العروض": "📈 Proposal funnel", "عروض مصممة": "Proposals created", "فُتحت": "Opened", "أجاب العميل": "Client answered", "اتفاقيات موقّعة": "Agreements signed", "مواقع منشورة": "Sites published",
+    "🚨 عملاء معرّضون للإلغاء": "🚨 Clients at risk", "كل العملاء بخير 👍": "All clients healthy 👍", "👥 أداء الفريق — 30 يوم": "👥 Team performance — 30 days", "المستخدم": "User", "رسائل": "Messages", "ردود": "Replies", "تعاقدات": "Won",
+    "أرسل الرسالة الأولى": "Send the first message", "لم يرد منذ يومين — متابعة": "No reply for 2 days — follow up", "أُرسلت رسالة حديثًا — انتظر الرد": "Recently messaged — wait", "رد عليك — أرسل العرض المصمم أو اتصل": "Replied — send the designed proposal or call",
+    "فتح العرض ولم يجب — اسأله عن رأيه": "Opened the proposal, no answer — ask for feedback", "فتح العرض قبل أيام — متابعة": "Opened the proposal days ago — follow up", "أجاب على العرض — أرسل الاتفاقية والفاتورة": "Answered — send the agreement and invoice",
+    "اتصل الآن وأغلق الصفقة — طلب البدء": "Call now and close — asked to start", "في التفاوض — أرسل الاتفاقية": "Negotiating — send the agreement", "غير مهتم حاليًا — متابعة بعد شهرين": "Not interested now — follow up in 2 months",
+    "🎁 رابط الإحالة": "🎁 Referral link", "فاتورة متأخرة": "overdue invoice", "فاتورتان بدون سداد": "two unpaid invoices", "الموقع بدون زيارات 30 يومًا": "no site visits for 30 days", "زيارات بدون تواصل": "visits but no contact", "نشط بدون موقع منشور": "active without a published site", "الاتفاقية غير موقّعة": "agreement unsigned", "بدون أي تواصل 45 يومًا": "no contact for 45 days", "اليوم": "Today", "سيُستخدم قالب القطاع الجاهز (أضف المفتاح في .env لتصميم مخصص": "the sector preset will be used (add the key in .env for a custom design",
   };
   const STAGE = { "رسالة أولى": "First message", "متابعة": "Follow-up", "رد على اعتراض": "Objection reply", "إغلاق": "Closing" };
   // Small fragments replaced inside otherwise-dynamic strings (kept very specific to avoid touching names)
   const FRAGMENTS = [
     ["ر.س/شهر · منذ", "SAR/month · since"], ["ر.س", "SAR"], ["غير مفعّل (يُستخدم wa.me)", "off (wa.me links)"], ["غير مفعّل", "off"], ["مفعّل", "on"],
-    ["تُضبط من ملف .env", "set in .env"], ["هذا الأسبوع", "this week"], ["متأخرة", "overdue"], ["فواتير غير مدفوعة", "Unpaid invoices"], ["لديه موقع", "has a website"], ["بدون موقع", "no website"],
+    ["تُضبط من ملف .env", "set in .env"], ["يدوي", "manual"], ["قوقل", "Google"], ["وارد", "inbound"], ["إحالة", "referral"], ["هذا الأسبوع", "this week"], ["متأخرة", "overdue"], ["فواتير غير مدفوعة", "Unpaid invoices"], ["لديه موقع", "has a website"], ["بدون موقع", "no website"],
   ];
   // Toasts and labels that carry numbers: regex → replacement
   const RULES = [
@@ -78,6 +85,7 @@
     [/^عرض مصمم لـ (.*)$/, "Designed proposal for $1"], [/^المصدر: (.*) · المشاهدات:$/, "Source: $1 · Views:"], [/^المتغيرات: (.*)$/, "Placeholders: $1"],
     [/^قالب (\w+) الجاهز — لتخصيص حقيقي أضف مفتاح ANTHROPIC_API_KEY وصور المنشأة\.?$/, "Preset “$1” template — add ANTHROPIC_API_KEY and the business photos for a real custom design."],
     [/^أُنشئ عرض التصميم \((.*?)\) — (.*)$/, "Proposal created ($1) — $2"],
+    [/^🎁 (\d+) شهر مجاني$/, "🎁 $1 free month(s)"], [/^مصادر العملاء: (.*) · إحالات: (\d+) \(رصيد (\d+) شهر مجاني\)$/, "Lead sources: $1 · referrals: $2 (credit $3 free months)"],
     [/^(.+?) · (تغيير حالة|ملاحظة|واتساب|مكالمة|رد|بريد)(.*)$/, (m, d, k, rest) => d + " · " + EN[k] + rest], [/^(رسالة أولى|متابعة|رد على اعتراض|إغلاق) — (.*)$/, (m, a, b) => STAGE[a] + " — " + b],
   ];
   const EDGE = /^([^\p{L}\p{N}]*)([\s\S]*?)([^\p{L}\p{N}]*)$/u;  // leading/trailing emoji & punctuation kept as-is

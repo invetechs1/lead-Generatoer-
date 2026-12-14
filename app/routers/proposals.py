@@ -222,6 +222,7 @@ def _render(request: Request, db: Session, p: Proposal, mode: str):
         "answers": json.loads(p.answers or "{}"), "sender": _setting(db, "sender_name", settings.SENDER_NAME),
         "price": _setting(db, "default_price", str(settings.DEFAULT_PRICE_SAR)), "alt_palettes": designer.ALT_PALETTES,
         "wa_phone": _setting(db, "sender_phone", "") or lead.phone, "biz_phone": live.get("phone") or lead.phone,
+        "referral_code": (lead.client.referral_code if lead.client else ""),
     })
 
 

@@ -15,6 +15,9 @@ Full-stack system for the "website-as-a-subscription" campaign (SAR 1,000/month)
 | WhatsApp buttons | Cloud API reply-buttons / list messages (`POST /api/whatsapp/leads/{id}/buttons`), marketing-template payloads, and a **webhook** (`/api/whatsapp/webhook`, signature-verified) that logs replies, maps button ids (`start*`, `later*`, `no*`, `stop*`) to pipeline moves and honours opt-outs |
 | Live sites | **🚀 نشر الموقع**: the approved proposal becomes the client's real website at `/s/<slug>` or on **their own domain** pointed at this server (no ribbon, no questions, indexable, real hours/address/map/Instagram). WhatsApp / call / map clicks are tracked per site; this month's numbers show on the lead, on the Clients page, and in the `{stats}` / `{site}` placeholders of the monthly report template (the retention lever) |
 | Payments | Every invoice has a public page `/inv/<token>` (simplified tax invoice: VAT number, 15% VAT, status). With Moyasar keys it embeds the hosted form (**Mada, Apple Pay, cards, STC Pay**); the callback and webhook re-verify the payment with the secret key and match the amount before marking paid. Without keys it shows your IBAN with an "I transferred" button that flags the invoice for confirmation. `{invoice}` placeholder + seeded reminder template; one-tap WhatsApp reminder per invoice on the Clients page |
+| Today's queue | Every lead carries a **score (0–100)** from sector tier, Google reviews/rating, website gap, proposal engagement and pipeline stage, plus a **suggested next action** ("send first message", "opened the proposal, ask for feedback", "call now — asked to start"…). The dashboard lists the top leads to work today; leads messaged today drop out until they reply |
+| Inbound & referrals | Public offer page `/go` (and `/r/<code>` per client) with a form that creates a hot lead (priority 1, follow-up today, honeypot + rate limit). Every client has a referral link; when a referred lead converts the referrer earns a **free month**, consumed automatically by billing as a zero paid invoice. `{referral}` is in the monthly report; the live site footer links "اطلب موقعك" |
+| Health | **Churn-risk flags** per client (overdue, two unpaid, no site visits 30 days, visits without contact, active without a site, agreement unsigned, silence 45 days) on the Clients page, the dashboard and the digest; **proposal funnel** (created → opened → answered → signed → published), lead sources, and per-agent stats for admins |
 | Morning digest | Dashboard card + one-tap "send to my WhatsApp": follow-ups due, leads in negotiation, proposals opened/answered yesterday, transfer notices to confirm, overdue invoices, open update requests. A built-in scheduler (no cron) runs daily after 08:00 Riyadh: marks overdue invoices, issues monthly invoices on day 1, stores the digest and sends it via the Cloud API when configured |
 | Client updates | Each client gets a self-service page `/u/<token>` to send price/menu/photo/hours changes (quick chips + files). Requests land on the dashboard with photos, are logged on the lead, and are marked done with one tap. `{update_link}` placeholder is in the monthly report template |
 | Agreements | Every client gets a subscription agreement at `/c/<token>` (default Arabic terms: scope, fee + VAT, monthly renewal, 30-day notice, late payment, content ownership, PDPL). Terms are editable in Settings with placeholders and a version; the client e-signs with name + checkbox and the system records time, IP, browser and the exact text accepted. Status shows on the Clients page; `{contract}` is in the closing template |
@@ -70,7 +73,7 @@ Backups land in `./backups/` daily (database dump + uploads archive). Restore: `
 
 ## Tests
 ```bash
-python -m pytest -q tests     # 41 tests: auth, RBAC, phone normalization, CSV import, send + cap, billing, dashboard, site audit, demo pages
+python -m pytest -q tests     # 45 tests: auth, RBAC, phone normalization, CSV import, send + cap, billing, dashboard, site audit, demo pages
 ```
 
 ## Daily workflow
@@ -84,7 +87,7 @@ python -m pytest -q tests     # 41 tests: auth, RBAC, phone normalization, CSV i
 `name,phone,city,sector,instagram,website,maps_url,notes` — Arabic headers (الاسم, الجوال, المدينة, النشاط, ملاحظات) also accepted. Phones in any format (05…, +966…, 00966…).
 
 ## Template placeholders
-`{name} {city} {activity}/{sector} {website} {issues} {demo} {proposal} {site} {stats} {invoice} {update_link} {contract} {sender}` — `{issues}` is the bullet list from the site audit, `{proposal}` is the designed proposal link (`{demo}` also resolves to it once a proposal exists, otherwise to the personalised sample site).
+`{name} {city} {activity}/{sector} {website} {issues} {demo} {proposal} {site} {stats} {invoice} {update_link} {contract} {referral} {sender}` — `{issues}` is the bullet list from the site audit, `{proposal}` is the designed proposal link (`{demo}` also resolves to it once a proposal exists, otherwise to the personalised sample site).
 
 ## Proposal workflow (what makes a client say yes)
 1. Open the lead → **🎨 عرض مصمم** → upload their logo/photos or **جلب صورهم من قوقل** (their own Maps photos).

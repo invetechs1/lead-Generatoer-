@@ -29,10 +29,21 @@ def _issue(db: Session, c: Client, period: str) -> Invoice:
 
 
 def _with_agreement(c: Client) -> ClientOut:
+    from ..services import health
     out = ClientOut.model_validate(c)
     if c.agreement:
         out.agreement_token, out.agreement_accepted_at = c.agreement.token, c.agreement.accepted_at
+    out.risk = health.risk_flags(c)
     return out
+
+
+def issue_monthly(db: Session, c: Client, period: str) -> Invoice:
+    """Issue the month's invoice; a referral credit turns it into a zero, already-paid invoice."""
+    inv = _issue(db, c, period)
+    if c.credit_months > 0:
+        c.credit_months -= 1
+        inv.amount = 0; inv.vat = 0; inv.status = "paid"; inv.paid_via = "credit"; inv.paid_at = datetime.utcnow()
+    return inv
 
 
 @router.get("", response_model=list[ClientOut])
@@ -50,7 +61,13 @@ def create(data: ClientIn, db: Session = Depends(get_db), user: User = Depends(c
             raise HTTPException(409, "Lead already converted")
         lead.status = "won"
         db.add(Activity(lead_id=lead.id, user_id=user.id, kind="status", content="converted to client"))
-    c = Client(**data.model_dump(), update_token=secrets.token_urlsafe(18)); db.add(c); db.flush()
+    c = Client(**data.model_dump(), update_token=secrets.token_urlsafe(18), referral_code=secrets.token_urlsafe(6).replace("-", "x").replace("_", "y").lower()); db.add(c); db.flush()
+    if data.lead_id and lead.referred_by:  # referral programme: the referrer earns a free month
+        ref = db.get(Client, lead.referred_by)
+        if ref:
+            ref.credit_months += 1
+            if ref.lead_id:
+                db.add(Activity(lead_id=ref.lead_id, user_id=user.id, kind="note", content=f"🎁 إحالة ناجحة: {c.company} اشترك — رصيد شهر مجاني (الإجمالي {ref.credit_months})"))
     db.add(Agreement(client_id=c.id, token=secrets.token_urlsafe(18), terms_version=terms.version(db), terms_snapshot=terms.render(db, c)))
     _issue(db, c, c.start_date.strftime("%Y-%m"))
     db.commit(); db.refresh(c)
@@ -75,7 +92,7 @@ def run_billing(db: Session = Depends(get_db), _: User = Depends(admin_only)):
     created = []
     for c in db.query(Client).filter(Client.status == "active"):
         if not any(i.period == period for i in c.invoices):
-            created.append(_issue(db, c, period))
+            created.append(issue_monthly(db, c, period))
     # mark overdue
     for inv in db.query(Invoice).filter(Invoice.status == "unpaid", Invoice.due_date < date.today()):
         inv.status = "overdue"

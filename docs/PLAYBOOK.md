@@ -38,7 +38,8 @@ Landlines (9661…) are still valuable — call them instead.
 
 ## Day 2+ — daily routine (45–60 min)
 
-1. Dashboard → **المتابعات المستحقة** first (replies come from follow-ups, not first messages).
+0. Dashboard → **🎯 قائمة اليوم**: work it top to bottom. Each row says what to do (first message / follow-up / ask about the proposal / call now). Scores favour busy businesses (reviews) in Tier-1 sectors with no site and leads already engaging with a proposal.
+1. Dashboard → **المتابعات المستحقة** (replies come from follow-ups, not first messages).
 2. Leads → filter *new* → open a lead → check the Maps/Instagram link for 20 seconds (are they real?
    active? owner name visible?) → template auto-selected by sector → **فتح واتساب** → press send.
    Personalise one line if you saw something (a dish, a project, a review) — reply rates double.
@@ -47,6 +48,12 @@ Landlines (9661…) are still valuable — call them instead.
 5. Interested → send the demo link again + ask for logo/photos → **تحويل لعميل** → invoice auto-issued.
 
 Best sending windows (KSA): Sun–Thu 10:00–13:00 and 16:30–21:00. Avoid Friday before 16:00.
+
+## Inbound and referral leads (the compliant channel)
+
+- Put `https://leads.example.com/go` in your Instagram bio, your WhatsApp Business profile, and any ad. Every form submission becomes a *replied*, priority-1 lead with today's follow-up — answer within the hour.
+- Every client has a referral link (Clients → **🎁 رابط الإحالة**); the monthly report sends it automatically. A referral that subscribes earns the referrer a free month (shown as 🎁 on the Clients page and consumed by the next invoice). Mention it at delivery: "تعرف صاحب محل يحتاج موقع؟".
+- Watch **🚨 عملاء معرّضون للإلغاء** daily: an overdue invoice or a site with no visits for 30 days is a call, not a message.
 
 ## Message rules (keep the number alive)
 

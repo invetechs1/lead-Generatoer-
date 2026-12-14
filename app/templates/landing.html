@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>موقع إلكتروني احترافي لمنشأتك — {{ price }} ر.س شهريًا بدون مقدّم</title>
+<meta name="description" content="موقع احترافي كامل لمنشأتك خلال 48 ساعة: تصميم ونطاق واستضافة وتحديث شهري، بـ {{ price }} ريال شهريًا بدون أي مبلغ مقدّم.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#12263A;--saffron:#E0A33A;--paper:#F6F6F2;--ink:#171717;--mut:#66707A;--line:#E3E6EA;--wa:#25D366;--ok:#2E7D4F}
+*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.75}
+h1,h2{font-family:Cairo,sans-serif}a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.hero{background:var(--night);color:#fff;padding:56px 0 48px}.hero .wrap{display:grid;gap:30px;align-items:center}@media(min-width:860px){.hero .wrap{grid-template-columns:1.1fr .9fr}}
+.ref{display:inline-block;background:rgba(224,163,58,.18);border:1px solid rgba(224,163,58,.5);color:#FFE2A8;border-radius:999px;padding:6px 14px;font-size:14px;margin-bottom:14px}
+.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.2;margin:0 0 12px}.hero h1 span{color:var(--saffron)}.hero p{font-size:18px;color:#D6DBE1;margin:0 0 22px}
+.pts{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px}.pts li{display:flex;gap:10px;align-items:flex-start}.pts li::before{content:"✔";color:var(--saffron);font-weight:700}
+.price{display:flex;align-items:baseline;gap:8px;margin:0 0 18px}.price b{font-family:Cairo;font-size:44px;color:var(--saffron)}.price span{color:#D6DBE1}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;color:var(--ink);box-shadow:0 30px 60px -40px rgba(0,0,0,.6)}
+.card h2{margin:0 0 4px;font-size:22px}.card .sub{color:var(--mut);margin:0 0 14px;font-size:14px}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:14px}input,select,textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff}textarea{min-height:70px}
+.row{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:12px;font-weight:700;border:0;cursor:pointer;font:inherit;font-weight:700;width:100%;margin-top:14px}.btn-a{background:var(--saffron);color:var(--night)}.btn-wa{background:var(--wa);color:#fff}
+.hp{position:absolute;left:-9999px;top:-9999px}
+section{padding:44px 0}.g3{display:grid;gap:14px}@media(min-width:760px){.g3{grid-template-columns:repeat(3,1fr)}}.g3 .card{box-shadow:none}.g3 h3{margin:0 0 6px;font-size:17px}.g3 p{margin:0;color:var(--mut);font-size:15px}
+.ok{background:#E6F4EA;border:1px solid #CFE8D6;color:#1E5631;border-radius:14px;padding:16px;font-weight:600;text-align:center}
+footer{padding:24px 0 40px;color:var(--mut);font-size:13px;text-align:center}
+.err{color:#B3261E;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div>
+    {% if ref %}<div class="ref">🎁 بترشيح من {{ ref.company }} — عميل لدينا</div>{% endif %}
+    <h1>موقع إلكتروني احترافي لمنشأتك <span>خلال 48 ساعة</span></h1>
+    <p>عميلك الجديد يبحث عنك في قوقل، لا في إنستقرام. نصمم لك موقعًا كاملًا باسمك وصورك، ونستضيفه ونحدّثه شهريًا — بدون أي مبلغ مقدّم.</p>
+    <div class="price"><b>{{ '{:,}'.format(price|int) }}</b><span>ريال / شهريًا · شامل كل شيء</span></div>
+    <ul class="pts"><li>تصميم مخصص بهويتك وشعارك وصورك</li><li>نطاق خاص + استضافة + شهادة أمان</li><li>زر واتساب واتصال وخرائط قوقل في كل صفحة</li><li>تحديث المنيو/الأسعار/الصور مجانًا كل شهر</li><li>إلغاء في أي وقت بإشعار شهر</li></ul>
+    <a href="{{ demo_url|safe_href }}" target="_blank" rel="noopener" style="text-decoration:underline;color:#FFE2A8">شاهد نموذجًا لموقع جاهز ↗</a>
+  </div>
+  <div class="card" id="form">
+    {% if state == 'sent' %}<div class="ok">✅ وصلنا طلبك — نرسل لك نموذج موقعك باسمك خلال 24 ساعة على واتساب.</div>
+    {% if sender_phone %}<a class="btn btn-wa" href="https://wa.me/{{ sender_phone }}?text={{ ('أرسلت طلب موقع من صفحة العرض')|urlencode }}">أو تواصل الآن على واتساب</a>{% endif %}
+    {% else %}
+    <h2>اطلب نموذج موقعك مجانًا</h2><p class="sub">نجهّز لك نموذجًا باسم منشأتك قبل أن تدفع أي شيء.</p>
+    <form onsubmit="return send(event)">
+      <label>اسم المنشأة</label><input name="name" required maxlength="200" placeholder="مثال: مطعم بيت المندي">
+      <div class="row"><div><label>رقم الواتساب</label><input name="phone" required dir="ltr" placeholder="05xxxxxxxx" inputmode="tel"></div><div><label>المدينة</label><input name="city" maxlength="80" placeholder="الرياض"></div></div>
+      <div class="row"><div><label>النشاط</label><select name="sector"><option value="">اختر</option><option>مطاعم</option><option>عيادات</option><option>تجميل</option><option>مقاولات</option><option>عقار</option><option>تعليم</option><option>سيارات</option><option>صحة ولياقة</option><option>تجزئة</option><option>مناسبات</option><option value="أخرى">أخرى</option></select></div><div><label>اسمك</label><input name="contact" maxlength="120" placeholder="أبو فهد"></div></div>
+      <label>ملاحظة (اختياري)</label><textarea name="notes" maxlength="1000" placeholder="عندنا إنستقرام فقط ونبغى موقع فيه المنيو والحجز"></textarea>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+      <input type="hidden" name="ref" value="{{ ref.referral_code if ref else '' }}">
+      <button class="btn btn-a" id="sb" type="submit">أرسل الطلب — مجانًا</button><div class="err" id="err"></div>
+      <p class="sub" style="margin:10px 0 0;text-align:center">بدون التزام · لن نرسل لك أي رسائل تسويقية بدون موافقتك</p>
+    </form>
+    {% endif %}
+  </div>
+</div></div>
+<section><div class="wrap"><div class="g3">
+  <div class="card"><h3>1. نموذج باسمك</h3><p>نصمم صفحة بصورك واسمك وتشوفها على جوالك قبل أي التزام.</p></div>
+  <div class="card"><h3>2. موافقة إلكترونية</h3><p>اتفاقية واضحة توقّعها بدقيقة، وفاتورة شهرية تدفعها بمدى أو أبل باي.</p></div>
+  <div class="card"><h3>3. موقعك يعمل خلال 48 ساعة</h3><p>ونرسل لك كل شهر تقريرًا: كم زيارة وكم ضغطة واتساب جاءت من قوقل.</p></div>
+</div></div></section>
+<footer><div class="wrap">{{ sender }}{% if sender_phone %} · <a href="https://wa.me/{{ sender_phone }}" style="text-decoration:underline">واتساب</a>{% endif %}</div></footer>
+<script>
+function send(e){e.preventDefault();var f=e.target,b=document.getElementById('sb'),err=document.getElementById('err');err.textContent='';b.disabled=true;b.textContent='جارٍ الإرسال…';
+  var d={};new FormData(f).forEach(function(v,k){d[k]=v});
+  fetch('/api/public/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw r;location.href=location.pathname+'?state=sent';}).catch(function(r){b.disabled=false;b.textContent='أرسل الطلب — مجانًا';err.textContent=(r&&r.status===422)?'تأكد من رقم الجوال (05xxxxxxxx)':'تعذّر الإرسال، حاول مرة أخرى أو تواصل عبر واتساب';});return false;}
+</script>
+</body></html>
